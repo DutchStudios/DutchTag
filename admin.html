@@ -6,203 +6,272 @@
 <title>DutchTag Admin</title>
 <meta name="theme-color" content="#123d2e">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0e1712);--card:light-dark(#fff,#18241d);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#5b6b63,#9fb2a7);--line:light-dark(#d9e2db,#2a3a31);--main:#1f6b4c;--acc:#ff7a3d;--bad:#d6453d}
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0e1712);--card:light-dark(#fff,#18241d);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#5b6b63,#9fb2a7);--line:light-dark(#d9e2db,#2a3a31);--main:#1f6b4c;--acc:#ff7a3d;--bad:#d6453d;--warn:#e0a21b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:#123d2e;color:#fff;padding:18px 16px 16px}
-header h1{margin:0;font-size:24px;line-height:1.1}
-header p{margin:4px 0 0;color:#bfe3cf;font-size:14px}
-main{max-width:640px;margin:0 auto;padding:14px 14px 80px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
-input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}.row>button{flex:none}
-button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--main);color:#fff;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--main);color:#fff;cursor:pointer}
 button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.bad{background:var(--bad)}
+button.bad{background:var(--bad)}button.warn{background:var(--warn);color:#1b1300}
 button:disabled{opacity:.5}
-.field{margin-bottom:10px}
-#status{font-size:14px;min-height:20px;margin:6px 2px 0;color:var(--mute)}
-#status.err{color:var(--bad)}#status.ok{color:var(--main)}
-.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
-.who b{font-size:20px}
-.stats{display:flex;gap:10px;margin:10px 0}
-.stat{flex:1;background:var(--bg);border-radius:10px;padding:10px}
-.stat span{display:block;font-size:13px;color:var(--mute)}
-.stat strong{font-size:22px}
-.tabs{display:flex;gap:6px;margin:10px 0}
-.tabs button{flex:1}
-.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+header{background:#123d2e;color:#fff;padding:18px 16px 0}
+header .in{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:28px;line-height:1.05}
+header p{margin:4px 0 12px;color:#bfe3cf;font-size:14px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:0 0 auto;background:transparent;color:#bfe3cf;border-radius:10px 10px 0 0;padding:0 14px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:18px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
-li span{overflow-wrap:anywhere}
-li button{min-width:84px}
-.owned{color:var(--main);font-weight:600}
+li.row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+li.row:last-child{border-bottom:0}
+.grow{flex:1}.grow b{display:block;overflow-wrap:anywhere}
+small{color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;display:inline-block}
+.tag.ban{background:#d6453d22;color:var(--bad)}.tag.new{background:#ff7a3d22;color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+.flex{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.flex>*{flex:1 1 140px}.flex>button{flex:0 0 auto}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:520px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.big span{display:block;font-size:13px;color:var(--mute)}.big strong{font-size:28px;line-height:1.1}
+#status{font-size:14px;min-height:20px;margin:8px 2px 0;color:var(--mute)}
+#status.err{color:var(--bad)}#status.ok{color:var(--main)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:520px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ladder div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:14px}
+.ladder b{display:block;font-size:22px;color:var(--acc)}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 30px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.top h2{margin:0;font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat span{display:block;font-size:12px;color:var(--mute)}.stat strong{font-size:19px}
+.dots{display:flex;gap:4px;margin-top:4px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.f{background:var(--acc)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.box h3{margin:0 0 8px;font-size:16px}
+.cos li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cos button{min-width:80px}
+.own{color:var(--main);font-weight:600}
 .more{text-align:center;color:var(--mute);font-size:14px;padding:10px}
-.confirm{display:none;background:var(--bg);border-radius:10px;padding:10px;margin-top:8px}
-.confirm.on{display:block}
-#plist li{cursor:pointer}#plist small{color:var(--mute);display:block;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#123d2e;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:9;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<header><div class="in">
 <h1>DutchTag Admin</h1>
-<p>Give and take cosmetics and Shiny Rocks</p>
-</header>
+<p>Players, strikes, bans and cosmetics</p>
+<nav role="tablist" id="nav">
+<button role="tab" data-tab="home" aria-selected="true">Home</button>
+<button role="tab" data-tab="players" aria-selected="false">Players</button>
+<button role="tab" data-tab="bans" aria-selected="false">Bans</button>
+<button role="tab" data-tab="log" aria-selected="false">Log</button>
+</nav>
+</div></header>
 <main>
 <div class="card">
-<div class="field"><label for="key">Admin key (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin key"></div>
-<div class="row"><div><label for="pid">Player ID</label><input id="pid" autocapitalize="characters" autocomplete="off" placeholder="Like 2266612AE0C552D7"></div><button id="load">Load</button></div>
+<div class="flex"><div><label for="key">Admin password (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin password"></div><button id="unlock">Unlock</button></div>
 <div id="status"></div>
 </div>
 
-<div class="card">
-<div class="row"><div><label for="psearch">Players</label><input id="psearch" type="search" placeholder="Search by name or ID"></div><button id="refresh">Show players</button></div>
-<ul id="plist" style="margin-top:8px"></ul>
-<div class="more" id="pmore"></div>
-</div>
+<section id="tab-home">
+<div class="big"><div><span>Players total</span><strong id="sTotal">–</strong></div><div><span>Played today</span><strong id="sToday">–</strong></div><div><span>Last hour</span><strong id="sHour">–</strong></div><div><span>Banned now</span><strong id="sBans">–</strong></div></div>
+<div class="card"><h2>Strike ladder</h2><small>Each strike moves a player one step up. Strikes are kept forever unless you clear them.</small>
+<div class="ladder"><div><b>1</b>Warning</div><div><b>2</b>1 hour ban</div><div><b>3</b>1 day ban</div><div><b>4</b>Permanent ban</div></div></div>
+<div class="card"><h2>Discord alerts</h2><small>Bans, strikes, cosmetics changes and new players ping your staff channel.</small><div style="margin-top:8px"><button class="alt" id="discordTest">Send Discord test</button></div></div>
+<div class="card"><h2>Coming in 5.5</h2><small>Mutes, kicks, reports, cheat flags, appeals, the ban message in game and the wrist mod menu need the 5.5 game update.</small></div>
+</section>
 
-<div class="card" id="player" hidden>
-<div class="who"><b id="pname"></b><small id="pidshow" style="color:var(--mute)"></small></div>
+<section id="tab-players" hidden>
+<div class="card"><div class="flex"><div><label for="psearch">Search by name or ID</label><input id="psearch" type="search" placeholder="Name or player ID"></div><button id="refresh" class="alt">Refresh</button></div></div>
+<div class="card"><ul id="plist"></ul><div class="more" id="pmore"></div></div>
+<div class="card"><h2>Open by ID</h2><div class="flex"><div><label for="pid">Player ID</label><input id="pid" autocapitalize="characters" autocomplete="off" placeholder="Like 2266612AE0C552D7"></div><button id="load">Open</button></div><small style="display:block;margin-top:6px">For players who haven't opened the game since the list started.</small></div>
+</section>
+
+<section id="tab-bans" hidden>
+<div class="card"><h2>Banned players</h2><small>Bans from this app and from strikes. Expired bans drop off on their own.</small><ul id="blist" style="margin-top:6px"></ul></div>
+</section>
+
+<section id="tab-log" hidden>
+<div class="card"><h2>Admin log</h2><small>Everything done from this app, newest first.</small><ul id="log" style="margin-top:6px"></ul></div>
+</section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pname">
+<div class="panel">
+<div class="top"><div><h2 id="pname"></h2><small id="pidshow"></small></div><button class="alt" id="close">Close</button></div>
+<div id="pban"></div>
 <div class="stats">
-<div class="stat"><span>Shiny Rocks</span><strong id="rocks">0</strong></div>
-<div class="stat"><span>Cosmetics owned</span><strong id="count">0</strong></div>
+<div class="stat"><span>Strikes</span><strong id="pstr"></strong><div class="dots" id="pdots"></div></div>
+<div class="stat"><span>Shiny Rocks</span><strong id="prock"></strong></div>
+<div class="stat"><span>Cosmetics</span><strong id="pcos"></strong></div>
 </div>
-<div class="row"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div>
-<div class="row" style="margin-top:10px"><button id="giveall" class="alt">Give all</button><button id="takeall" class="alt">Take all</button></div>
-<div class="confirm" id="confirm"><p id="confirmText" style="margin:0 0 8px"></p><div class="row"><button id="yes" class="bad">Yes, do it</button><button id="no" class="alt">Cancel</button></div></div>
+<div class="acts">
+<button class="warn" id="strikeBtn">Give strike</button>
+<button class="bad" id="banBtn">Ban</button>
+<button class="alt" id="unbanBtn">Unban</button>
 </div>
-
-<div class="card" id="cosm" hidden>
-<label for="search">Find a cosmetic</label>
-<input id="search" type="search" placeholder="Type a name, like BANANA">
-<div class="tabs"><button data-f="all" aria-pressed="true">All</button><button data-f="owned" aria-pressed="false">Owned</button><button data-f="not" aria-pressed="false">Not owned</button></div>
-<ul id="list"></ul>
+<div class="box" id="strikeBox" hidden>
+<h3>Give a strike</h3>
+<small id="strikeNext"></small>
+<div class="flex" style="margin-top:8px"><div><label for="strWhy">Reason</label><select id="strWhy"><option>Cheating</option><option>Slurs</option><option>Toxic</option><option>Inappropriate name</option><option>Other</option></select></div><button class="warn" id="strGo">Give strike</button><button class="alt" id="strCancel">Cancel</button></div>
+</div>
+<div class="box" id="banBox" hidden>
+<h3>Ban this player</h3>
+<div class="flex">
+<div><label for="banLen">How long</label><select id="banLen"><option value="1">1 hour</option><option value="24">1 day</option><option value="168">1 week</option><option value="720">30 days</option><option value="0">Forever</option></select></div>
+<div><label for="banWhy">Reason</label><input id="banWhy" maxlength="80" placeholder="Like speed hacks"></div>
+</div>
+<div class="flex" style="margin-top:10px"><button class="bad" id="banGo">Ban now</button><button class="alt" id="banCancel">Cancel</button></div>
+</div>
+<div class="box"><h3>Strike history</h3><ul id="pstrikes"></ul><div style="margin-top:8px"><button class="alt" id="clearStrikes">Clear strikes</button></div></div>
+<div class="box"><h3>Admin note</h3><textarea id="note" rows="2" maxlength="500" placeholder="Only admins see this"></textarea><div style="margin-top:8px"><button class="alt" id="noteGo">Save note</button></div></div>
+<div class="box"><h3>Shiny Rocks</h3><div class="flex"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div></div>
+<div class="box"><h3>Cosmetics</h3>
+<div class="flex" style="margin-bottom:8px"><button class="alt" id="giveall">Give all</button><button class="alt" id="takeall">Take all</button></div>
+<div class="flex" id="confirm" hidden style="margin-bottom:8px"><small id="confirmText" style="flex:1 1 100%"></small><button class="bad" id="yes">Yes, do it</button><button class="alt" id="no">Cancel</button></div>
+<input id="search" type="search" placeholder="Find a cosmetic, like BANANA">
+<ul class="cos" id="list" style="margin-top:6px"></ul>
 <div class="more" id="more"></div>
 </div>
-</main>
+</div>
+</div>
+<div id="toast" role="status"></div>
+
 <script>
 {
 const TITLE="1B273D";
 const API="https://"+TITLE.toLowerCase()+".playfabapi.com/Client/";
 const ALL=["BANANA HAT","CAT EARS","PARTY HAT","USHANKA","SWEATBAND","BASEBALL CAP","FOREHEAD MIRROR","PINEAPPLE HAT","WITCH HAT","COCONUT","SUNHAT","CLOCHE","COWBOY HAT","FEZ","TOP HAT","BASIC BEANIE","WHITE FEDORA","FLOWER CROWN","BIG EYEBROWS","NOSE RING","BASIC EARRINGS","TRIPLE EARRINGS","EYEBROW STUD","TRIANGLE SUNGLASSES","SKULL MASK","RIGHT EYEPATCH","LEFT EYEPATCH","DOUBLE EYEPATCH","GOGGLES","SURGICAL MASK","TORTOISESHELL SUNGLASSES","AVIATORS","ROUND SUNGLASSES","TREE PIN","BOWTIE","BASIC SCARF","ADMINISTRATOR BADGE","EARLY ACCESS","CRYSTALS PIN","CANYON PIN","CITY PIN","GORILLA PIN","NECK SCARF","GOLDEN HEAD","MOD STICK","MUMMY WRAP","WITCH NOSE","PAPERBAG HAT","PUMPKIN HAT","CLOWN WIG","CLOWN NOSE","CLOWN FRILL","CLOWN SET","VAMPIRE WIG","VAMPIRE FANGS","VAMPIRE COLLAR","VAMPIRE SET","WEREWOLF EARS","WEREWOLF FACE","WEREWOLF CLAWS","WEREWOLF SET","PIRATE BANDANA","STAR PRINCESS TIARA","STAR PRINCESS GLASSES","STAR PRINCESS WAND","STAR PRINCESS SET","SUNNY SUNHAT","CHROME COWBOY HAT","TURKEY FINGER PUPPET","FACE SCARF","MAPLE LEAF","TURKEY LEG","CHEFS HAT","SANTA SET","CANDY CANE","SNOWMAN HAT","GIFT HAT","ELF HAT","ORNAMENT EARRINGS","2022 GLASSES","SPARKLER","NOSE SNOWFLAKE","SANTA BEARD","SANTA HAT","HEADPHONES1","BOXY SUNGLASSES","ORANGE POMPOM HAT","BLUE POMPOM HAT","STRIPE POMPOM HAT","PATTERN POMPOM HAT","ROSY CHEEKS","ICICLE","WHITE EARMUFFS","PINK EARMUFFS","GREEN EARMUFFS","BLACK EARMUFFS","RED ROSE","BLACK ROSE","PINK ROSE","GOLD ROSE","CHEST HEART","BOX OF CHOCOLATES HAT","HEART POMPOM HAT","HEART GLASSES","THUMB PARTYHATS","GT1 BADGE","PLUNGER HAT","SAUCEPAN HAT","COOKIE JAR","REGULAR WRENCH","GOLD WRENCH","REGULAR FORK AND KNIFE","GOLD FORK AND KNIFE","FOUR LEAF CLOVER","GOLDEN FOUR LEAF CLOVER","EMPEROR NOSE BUTTERFLY","WHITE BUNNY EARS","BROWN BUNNY EARS","BITE ONION","LEPRECHAUN HAT","MOUNTAIN PIN","CHERRY BLOSSOM BRANCH","CHERRY BLOSSOM BRANCH ROSE GOLD","BLUE LILY HAT","PURPLE LILY HAT","YELLOW RAIN HAT","PAINTED EGG HAT","YELLOW RAIN SHAWL","POCKET GORILLA BUN YELLOW","POCKET GORILLA BUN BLUE","POCKET GORILLA BUN PINK","YELLOW HAND BOOTS","CLOUD HAND BOOTS","GOLDEN HAND BOOTS","BLACK UMBRELLA","COLORFUL UMBRELLA","GOLDEN UMBRELLA","FOREHEAD EGG","BLACK LONGHAIR WIG","RED LONGHAIR WIG","ELECTRO HELM","LIGHTNING MAKEUP","BONGOS","DRUM SET","ACOUSTIC GUITAR","GOLDEN ACOUSTIC GUITAR","ELECTRIC GUITAR","GOLDEN ELECTRIC GUITAR","BUBBLER","POPSICLE","RUBBER DUCK","SPILLED ICE CREAM","FLAMINGO FLOATIE","BLUE SHUTTERS","BLACK SHUTTERS","GREEN SHUTTERS","RED SHUTTERS","SUNBURN","SUNSCREEN","SEAGULL","Slingshot","PAINTBALL FOREST VEST","PAINTBALL FOREST VISOR","PAINTBALL SNOW VISOR","PAINTBALL SNOW VEST","STICKABLE TARGET","STAR BALLOON","CARDBOARD ARMOR","CARDBOARD HELMET","DIAMOND BALLOON","CHOCOLATE DONUT BALLOON","HEART BALLOON","GORILLA ARMOR","PAINTBALL GORILLA VISOR","ROCKIN MOHAWK","SPIKED ARMOR","SPIKED HELMET","FINGER FLAG","HIGH TECH SLINGSHOT","CARDBOARD ARMOR SET","SPIKED ARMOR SET","GORILLA ARMOR SET","BULGING GOOGLY EYES","CLOWN CAP","CLOWN NOSE 22","CLOWN VEST","PUMPKIN HEAD HAPPY","PUMPKIN HEAD SCARY","ROBOT BODY","ROBOT HEAD","SHERIFF VEST","SHERIFF HAT","SHERIFF MUSTACHE","SLINKY EYES","SUPER HERO BODY","SUPER HERO HEADBAND","UNICORN TUTU","UNICORN CROWN","UNICORN STAFF","GIANT CANDY BAR","CANDY BAR FUN SIZE","GHOST BALLOON","SPIDER WEB UMBRELLA","DEADSHOT","YORICK","SHERIFF SET","ROBOT SET","CLOWN 22 SET","SUPER HERO SET","UNICORN PRINCESS SET","PINK DONUT BALLOON","TURKEY TOY","CRANBERRY CAN","FRYING PAN","BALLOON TURKEY","CANDY APPLE","CARAMEL APPLE","LADLE","TURKEY LEG 22","PIE SLICE","PIE HAT","CORN ON THE COB","FINGER OLIVES","MOUTH WHEAT","SCARECROW HAT","LHACR.","LMABP.","LMABQ.","LMABR.","LMABS.","LHACS.","LMABT.","LBACA.","LMABU.","LBACB.","LHACT.","LHACU.","LHACV.","LBACC.","LMABV.","LHACW.","LMABW.","LHACX.","LHACY.","LBACD.","LBACE.","LBACF.","LHACZ.","LMABX.","LMABY.","LMABZ.","LMACA.","LHADA.","LSAAO.","LSAAN.","LBACG.","LFABX.","LHADC.","LHADD.","LHADE.","LHADF.","LHADG.","LFABY.","LBACH.","LBACI.","LMACB.","LMACC.","LMACD.","LSAAP.","LSAAQ.","LBACJ.","LHADH.","LMACK.","LMACJ.","LMACI.","LMACH.","LMACG.","LBACK.","LSAAR.","LFABZ.","LFACA.","LSAAP2.","LMACL.","LFACB.","LFACC.","LHADI.","LHADJ.","LMACM.","LMACN.","LMACO.","LMACP.","LBACL.","LFACD.","LMACQ.","LHADK.","LMACR.","LMACS.","LBACM.","LBACN.","LBACO.","LBACP.","LHADL.","LHADM.","LBACQ.","LBACR.","LBACS.","LMACT.","LMACU.","LMACV.","LMACW.","LMACX.","LMACY.","LHADN.","LHADO.","LHADP.","LHADQ.","LFACE.","LBACT.","LBACU.","LBACV.","LBACW.","LMACZ.","LMADA.","LMADB.","LMADC.","LMADD.","LMADE.","LMADF.","LMADG.","LMADH.","LMADJ.","LMADK.","LFACF.","LSAAT.","LMADI.","LMADL.","LHADR.","LHADS.","LHADT.","LHADU.","LHADV.","LFACG.","LFACH.","LFACI.","LFACJ.","LBACX.","LBACY.","LBACZ.","LBADA.","LMADM.","LMADN.","LMADO.","LMADP.","LMADQ.","LMADR.","LMADS.","LMADT.","LMADU.","LMADV.","LSAAV.","LSAAW.","LSAAX.","LSAAY.","LBADB.","LSAAS.","LSAAU.","LHADW.","LHADX.","LHADY.","LFACK.","LBADC.","LBADD.","LBADE.","LMADW.","LMADX.","LMADY.","LMADZ.","LMAEA.","LMAEB.","LMAEC.","LMAED.","LMAEE.","LMAEF.","LMAEG.","LMAEH.","LMAEI.","LMAEJ.","LHADZ.","LFACL.","LHAEA.","LHAEB.","LMAEK.","LMAEL.","LMAEM.","LMAEN.","LHAEC.","LHAED.","LHAEE.","LFACM.","LFACN.","LMAEO.","LMAEP.","LMAEQ.","LMAER.","LMAES.","LMAET.","LMAEU.","LBADF.","LBADG.","LBADH.","LBADI.","LBADJ.","LBADK.","LBADL.","LBADM.","LSAAZ.","LSABA.","LMAEV.","LMAEW.","LMAEX.","LMAEY.","LBADN.","LMAEZ.","LHAEF.","LHAEG.","LHAEH.","LHAEI.","LFACO.","LFACP.","LBADO.","LBADP.","LBADQ.","LMAFA.","LMAFB.","LMAFC.","LMAFD.","LMAFE.","LMAFF.","LMAFG.","LMAFH.","LMAFI.","LSABB.","LHAEJ.","LHAEK.","LHAEL.","LHAEM.","LFACQ.","LFACR.","LBADR.","LBADS.","LBADT.","LBADU.","LBADV.","LMAFJ.","LMAFK.","LMAFL.","LMAFM.","LMAFN.","LMAFO.","LMAFP.","LMAFQ.","LMAFR.","LMAFS.","LSABC.","LFACS.","LFACT.","LFACU.","LFACV.","LFACW.","LFACX.","LFACY.","LFACZ.","LHAEN.","LHAEO.","LHAEP.","LFADA.","LFADB.","LFADC.","LFADD.","LBADW.","LBADX.","LBADY.","LBADZ.","LMAFT.","LMAFU.","LMAFV.","LMAFW.","LMAFX.","LMAFY.","LMAFZ.","LMAGA.","LMAGB.","LMAGC.","LMAGD.","LMAGE.","LHAEQ.","LHAER.","LHAES.","LHAET.","LHAEU.","LFADE.","LBAEA.","LBAEB.","LBAEC.","LBAED.","LBAEE.","LMAGF.","LMAGG.","LMAGH.","LMAGI.","LMAGJ.","LMAGK.","LMAGL.","LMAGM.","LMAGN.","LMAGO.","LMAGP.","LMAGQ.","LHAEV.","LHAEW.","LHAEX.","LHAEY.","LFADF.","LFADG.","LFADH.","LFADI.","LBAEF.","LBAEG.","LBAEH.","LMAGR.","LMAGS.","LMAGU.","LMAGV.","LMAGW.","LMAGX.","LMAGY.","LMAGZ.","LBAEI.","LHAEZ.","LHAFA.","LHAFB.","LHAFC.","LBAEJ.","LBAEK.","LBAEL.","LBAEM.","LBAEN.","LMAHA.","LMAHB.","LMAHD.","LMAHE.","LSABD.","LMAHF.","LMAHG.","LMAHI.","LMAHJ.","LMAHK.","LMAHO.","LHAFD.","LMAHM.","LMAHN.","LMAHP.","LHAFE.","LHAFF.","LHAFG.","LFADJ.","LFADK.","LBAEP.","LBAEQ.","LBAER.","LBAES.","LMAHS.","LSABE.","LBAEO.","LMAHQ.","LMAHR.","LMACE.","LMACF."];
 const $=id=>document.getElementById(id);
-let ticket=null, current=null, filter="all", pending=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LADDER=["Warning","1 hour ban","1 day ban","Permanent ban"];
+let ticket=null,current=null,players=[],pending=null,tab="home";
 
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function status(msg,kind){const s=$("status");s.textContent=msg;s.className=kind||""}
-
-function deviceId(){
-  let id=null;
-  try{id=localStorage.getItem("dtAdminDevice")}catch(e){}
-  if(!id){id="DutchTagAdmin-"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("dtAdminDevice",id)}catch(e){}}
-  return id;
-}
-
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
+function when(s){if(!s)return"";const d=new Date(s);if(isNaN(d))return"";return d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+function left(s){const m=Math.round((new Date(s)-Date.now())/60000);if(m<60)return m+" min left";const h=Math.round(m/60);if(h<48)return h+" hr left";return Math.round(h/24)+" days left"}
+function deviceId(){let id=null;try{id=localStorage.getItem("dtAdminDevice")}catch(e){}if(!id){id="DutchTagAdmin-"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("dtAdminDevice",id)}catch(e){}}return id}
 async function call(path,body,auth){
-  const h={"Content-Type":"application/json"};
-  if(auth)h["X-Authorization"]=auth;
+  const h={"Content-Type":"application/json"};if(auth)h["X-Authorization"]=auth;
   const r=await fetch(API+path,{method:"POST",headers:h,body:JSON.stringify(body)});
   const j=await r.json().catch(()=>null);
   if(!j||j.code!==200)throw new Error((j&&j.errorMessage)||("PlayFab error "+r.status));
   return j.data;
 }
-
-async function login(){
-  if(ticket)return ticket;
-  const d=await call("LoginWithCustomID",{TitleId:TITLE,CustomId:deviceId(),CreateAccount:true});
-  ticket=d.SessionTicket;return ticket;
-}
-
-async function admin(action,extra){
-  const key=$("key").value.trim(), pid=$("pid").value.trim().toUpperCase();
-  if(!key){status("Type your admin key first.","err");return null}
-  if(!pid){status("Type a player ID first.","err");return null}
-  status("Working…");
+async function login(){if(ticket)return ticket;const d=await call("LoginWithCustomID",{TitleId:TITLE,CustomId:deviceId(),CreateAccount:true});ticket=d.SessionTicket;return ticket}
+async function cs(fn,params){
+  const key=$("key").value.trim();
+  if(!key){status("Type your admin password first.","err");return null}
   try{
-    const t=await login();
     let d;
-    try{d=await call("ExecuteCloudScript",{FunctionName:"AdminRemote",FunctionParameter:Object.assign({AdminKey:key,TargetPlayerId:pid,Action:action},extra||{}),GeneratePlayStreamEvent:false},t)}
-    catch(e){if(/session|ticket|auth/i.test(e.message)){ticket=null;d=await call("ExecuteCloudScript",{FunctionName:"AdminRemote",FunctionParameter:Object.assign({AdminKey:key,TargetPlayerId:pid,Action:action},extra||{}),GeneratePlayStreamEvent:false},await login())}else throw e}
+    try{d=await call("ExecuteCloudScript",{FunctionName:fn,FunctionParameter:Object.assign({AdminKey:key},params||{}),GeneratePlayStreamEvent:false},await login())}
+    catch(e){if(/session|ticket|auth/i.test(e.message)){ticket=null;d=await call("ExecuteCloudScript",{FunctionName:fn,FunctionParameter:Object.assign({AdminKey:key},params||{}),GeneratePlayStreamEvent:false},await login())}else throw e}
     if(d.Error){status("CloudScript error: "+(d.Error.Message||d.Error.Error)+". Is the newest CloudScript deployed?","err");return null}
-    const res=d.FunctionResult;
-    if(!res){status("No answer from CloudScript. Is the newest CloudScript deployed?","err");return null}
-    if(!res.Success){status(res.Reason||"That didn't work.","err");return null}
-    current=res;render();return res;
+    const r=d.FunctionResult;
+    if(!r){status("No answer from CloudScript. Is the newest CloudScript deployed?","err");return null}
+    if(!r.Success){status(r.Reason||"That didn't work.","err");return null}
+    return r;
   }catch(e){status("Couldn't reach PlayFab: "+e.message,"err");return null}
 }
 
-function render(){
-  if(!current)return;
-  $("player").hidden=false;$("cosm").hidden=false;
-  $("pname").textContent=current.Name||"(no name)";
-  $("pidshow").textContent=current.PlayerId;
-  $("rocks").textContent=Number(current.Rocks).toLocaleString();
-  $("count").textContent=current.Owned.length+" / "+ALL.length;
-  drawList();
-}
+function showTab(k){tab=k;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));["home","players","bans","log"].forEach(x=>$("tab-"+x).hidden=x!==k)}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 
-function drawList(){
-  if(!current)return;
-  const owned=new Set(current.Owned);
-  const q=$("search").value.trim().toUpperCase();
-  let items=ALL.filter(n=>(!q||n.toUpperCase().includes(q))&&(filter==="all"||(filter==="owned")===owned.has(n)));
-  const total=items.length;items=items.slice(0,150);
-  $("list").innerHTML=items.map(n=>{const o=owned.has(n);return '<li><span'+(o?' class="owned"':'')+'>'+esc(n)+'</span><button class="'+(o?"bad":"")+'" data-n="'+esc(n)+'" data-a="'+(o?"take":"give")+'">'+(o?"Take":"Give")+'</button></li>'}).join("");
-  $("more").textContent=total>150?("Showing 150 of "+total+". Type to narrow it down."):(total?"":"Nothing matches.");
+async function overview(){
+  const r=await cs("AdminOverview");if(!r)return false;
+  $("sTotal").textContent=r.Total;$("sToday").textContent=r.Today;$("sHour").textContent=r.Hour;$("sBans").textContent=r.Bans.length;
+  $("blist").innerHTML=r.Bans.sort((a,b)=>(b.T||"").localeCompare(a.T||"")).map(b=>'<li class="row" data-id="'+esc(b.Id)+'"><div class="grow"><b>'+esc(b.Name||b.Id)+'</b><small>'+esc(b.Why)+' · '+(b.Until?esc(left(b.Until)):"forever")+'</small></div><button class="alt" data-unban="'+esc(b.Id)+'">Unban</button></li>').join("")||'<li><small>Nobody is banned.</small></li>';
+  $("log").innerHTML=r.Log.map(l=>'<li class="row" style="cursor:default"><div class="grow">'+esc(l.txt)+'<small style="display:block">'+esc(when(l.t))+'</small></div></li>').join("")||'<li><small>Nothing yet.</small></li>';
+  return true;
 }
-
-let players=[];
 async function listPlayers(){
-  const key=$("key").value.trim();
-  if(!key){status("Type your admin key first.","err");return}
-  status("Getting players…");
-  try{
-    const t=await login();
-    const d=await call("ExecuteCloudScript",{FunctionName:"AdminListPlayers",FunctionParameter:{AdminKey:key},GeneratePlayStreamEvent:false},t);
-    if(d.Error){status("CloudScript error: "+(d.Error.Message||d.Error.Error)+". Is the newest CloudScript deployed?","err");return}
-    const res=d.FunctionResult;
-    if(!res||!res.Success){status((res&&res.Reason)||"Couldn't get players.","err");return}
-    players=res.Players||[];status("Found "+players.length+" players. Tap one to open it.","ok");drawPlayers();
-  }catch(e){status("Couldn't reach PlayFab: "+e.message,"err")}
+  const r=await cs("AdminListPlayers");if(!r)return;
+  players=r.Players||[];drawPlayers();
 }
-function ago(s){if(!s)return"never";const d=new Date(s);if(isNaN(d))return"";return d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
 function drawPlayers(){
   const q=$("psearch").value.trim().toUpperCase();
   let l=players.filter(p=>!q||(p.Name||"").toUpperCase().includes(q)||p.Id.includes(q));
   const total=l.length;l=l.slice(0,100);
-  $("plist").innerHTML=l.map(p=>'<li data-id="'+esc(p.Id)+'"><span><b>'+esc(p.Name||"(no name)")+'</b><small>'+esc(p.Id)+' · last on '+esc(ago(p.LastLogin))+'</small></span><button class="alt" data-id="'+esc(p.Id)+'">Open</button></li>').join("");
-  $("pmore").textContent=total>100?("Showing 100 of "+total+". Search to narrow it down."):(players.length&&!total?"No player matches.":"");
+  $("plist").innerHTML=l.map(p=>'<li class="row" data-id="'+esc(p.Id)+'"><div class="grow"><b>'+esc(p.Name||"(no name)")+'</b><small>'+esc(p.Id)+' · last on '+esc(when(p.LastLogin))+'</small></div><small>Open ›</small></li>').join("")||'<li><small>'+(players.length?"No player matches.":"No players yet. Players show up after they open the game.")+'</small></li>';
+  $("pmore").textContent=total>100?("Showing 100 of "+total+". Search to narrow it down."):"";
 }
+$("unlock").addEventListener("click",async()=>{status("Unlocking…");if(await overview()){status("Unlocked.","ok");listPlayers()}});
+$("key").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
 $("refresh").addEventListener("click",listPlayers);
 $("psearch").addEventListener("input",drawPlayers);
-$("plist").addEventListener("click",async e=>{
-  const li=e.target.closest("[data-id]");if(!li)return;
-  $("pid").value=li.dataset.id;
-  const r=await admin("get");
-  if(r){status("Loaded "+(r.Name||r.PlayerId)+".","ok");$("player").scrollIntoView({behavior:"smooth",block:"start"})}
+$("discordTest").addEventListener("click",async()=>{status("Sending test to Discord…");const r=await cs("AdminTestDiscord");if(r)status("Sent! Check your Discord channel.","ok")});
+
+async function act(action,extra,msg){
+  if(!current)return null;
+  status("Working…");
+  const r=await cs("AdminRemote",Object.assign({TargetPlayerId:current.PlayerId,Action:action},extra||{}));
+  if(r){current=r;render();status(msg||"Done.","ok");if(msg)toast(msg);if(["ban","unban","strike","clearstrikes"].includes(action))overview()}
+  return r;
+}
+async function openPlayer(id){
+  status("Loading player…");
+  const r=await cs("AdminRemote",{TargetPlayerId:id,Action:"get"});
+  if(!r)return;
+  current=r;status("Loaded "+(r.Name||r.PlayerId)+".","ok");
+  ["strikeBox","banBox"].forEach(b=>$(b).hidden=true);$("confirm").hidden=true;$("search").value="";$("newrocks").value="";$("note").value=r.Note||"";
+  render();$("sheet").classList.add("on");$("sheet").querySelector(".panel").scrollTop=0;
+}
+function render(){
+  if(!current)return;
+  const c=current,n=(c.Strikes||[]).length;
+  $("pname").textContent=c.Name||"(no name)";$("pidshow").textContent=c.PlayerId;
+  $("pstr").textContent=n+" / 4";$("pdots").innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<n?"f":"")+'"></i>').join("");
+  $("prock").textContent=Number(c.Rocks).toLocaleString();$("pcos").textContent=c.Owned.length+" / "+ALL.length;
+  $("pban").innerHTML=c.Ban?'<div class="box" style="border-color:var(--bad)"><b style="color:var(--bad)">Banned '+(c.Ban.until?"("+esc(left(c.Ban.until))+")":"forever")+'</b><br><small>'+esc(c.Ban.why)+'</small></div>':"";
+  $("unbanBtn").disabled=!c.Ban;
+  $("strikeNext").textContent="This would be strike "+(n+1)+": "+LADDER[Math.min(n,3)]+".";
+  $("pstrikes").innerHTML=(c.Strikes||[]).map((s,i)=>'<li class="row" style="cursor:default"><div class="grow"><b>Strike '+(i+1)+': '+esc(s.why)+'</b><small>'+esc(LADDER[Math.min(i,3)])+' · '+esc(when(s.t))+'</small></div></li>').join("")||'<li><small>No strikes.</small></li>';
+  drawList();
+}
+function drawList(){
+  if(!current)return;
+  const owned=new Set(current.Owned),q=$("search").value.trim().toUpperCase();
+  let items=ALL.filter(n=>!q||n.toUpperCase().includes(q));const total=items.length;items=items.slice(0,150);
+  $("list").innerHTML=items.map(n=>{const o=owned.has(n);return '<li><span'+(o?' class="owned own"':'')+'>'+esc(n)+'</span><button class="'+(o?"bad":"")+'" data-n="'+esc(n)+'" data-a="'+(o?"take":"give")+'">'+(o?"Take":"Give")+'</button></li>'}).join("");
+  $("more").textContent=total>150?("Showing 150 of "+total+". Type to narrow it down."):(total?"":"Nothing matches.");
+}
+
+document.addEventListener("click",async e=>{
+  const ub=e.target.closest("[data-unban]");
+  if(ub){e.stopPropagation();ub.disabled=true;const r=await cs("AdminRemote",{TargetPlayerId:ub.dataset.unban,Action:"unban"});if(r){toast("Unbanned "+(r.Name||r.PlayerId)+".");overview()}else ub.disabled=false;return}
+  const row=e.target.closest("li.row[data-id]");if(row&&!e.target.closest("button")){openPlayer(row.dataset.id)}
 });
-$("load").addEventListener("click",async()=>{const r=await admin("get");if(r)status("Loaded "+(r.Name||r.PlayerId)+".","ok")});
-$("pid").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
-$("list").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;
-  b.disabled=true;
-  const r=await admin(b.dataset.a,{ItemId:b.dataset.n});
-  if(r)status((b.dataset.a==="give"?"Gave ":"Took ")+b.dataset.n+".","ok");else b.disabled=false;
-});
-$("setrocks").addEventListener("click",async()=>{
-  const v=$("newrocks").value;if(v===""){status("Type a number of rocks.","err");return}
-  const r=await admin("setrocks",{Rocks:Number(v)});if(r)status("Rocks set to "+Number(r.Rocks).toLocaleString()+".","ok");
-});
-function ask(action,text){pending=action;$("confirmText").textContent=text;$("confirm").classList.add("on")}
-$("giveall").addEventListener("click",()=>ask("giveall","Give this player every cosmetic?"));
-$("takeall").addEventListener("click",()=>ask("takeall","Take away ALL of this player's cosmetics?"));
-$("no").addEventListener("click",()=>{pending=null;$("confirm").classList.remove("on")});
-$("yes").addEventListener("click",async()=>{const a=pending;$("confirm").classList.remove("on");pending=null;if(!a)return;const r=await admin(a);if(r)status(a==="giveall"?"Gave every cosmetic.":"Took every cosmetic.","ok")});
+$("load").addEventListener("click",()=>{const id=$("pid").value.trim().toUpperCase();if(!id){status("Type a player ID first.","err");return}openPlayer(id)});
+$("close").addEventListener("click",()=>{$("sheet").classList.remove("on");current=null});
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet")){$("sheet").classList.remove("on");current=null}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&current){$("sheet").classList.remove("on");current=null}});
+$("strikeBtn").addEventListener("click",()=>{$("strikeBox").hidden=false;$("banBox").hidden=true});
+$("strCancel").addEventListener("click",()=>$("strikeBox").hidden=true);
+$("strGo").addEventListener("click",async()=>{$("strGo").disabled=true;const n=(current.Strikes||[]).length;await act("strike",{Reason:$("strWhy").value},"Strike "+(n+1)+": "+LADDER[Math.min(n,3)]+".");$("strGo").disabled=false;$("strikeBox").hidden=true});
+$("banBtn").addEventListener("click",()=>{$("banBox").hidden=false;$("strikeBox").hidden=true});
+$("banCancel").addEventListener("click",()=>$("banBox").hidden=true);
+$("banGo").addEventListener("click",async()=>{$("banGo").disabled=true;const h=+$("banLen").value;await act("ban",{Hours:h,Reason:$("banWhy").value.trim()},(current.Name||"Player")+" is banned "+(h?"for "+$("banLen").selectedOptions[0].text:"forever")+".");$("banGo").disabled=false;$("banBox").hidden=true;$("banWhy").value=""});
+$("unbanBtn").addEventListener("click",()=>act("unban",{},"Unbanned."));
+$("clearStrikes").addEventListener("click",()=>{pending="clearstrikes";$("confirmText").textContent="";askConfirm("Clear every strike on this player? Bans already given stay until you unban.")});
+$("noteGo").addEventListener("click",()=>act("note",{Note:$("note").value},"Note saved."));
+$("setrocks").addEventListener("click",()=>{const v=$("newrocks").value;if(v===""){status("Type a number of rocks.","err");return}act("setrocks",{Rocks:Number(v)},"Rocks set to "+Number(v).toLocaleString()+".")});
+$("list").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;b.disabled=true;const r=await act(b.dataset.a,{ItemId:b.dataset.n},(b.dataset.a==="give"?"Gave ":"Took ")+b.dataset.n+".");if(!r)b.disabled=false});
 $("search").addEventListener("input",drawList);
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawList()}));
+function askConfirm(text){$("confirmText").textContent=text;$("confirm").hidden=false;$("confirm").scrollIntoView({block:"nearest"})}
+$("giveall").addEventListener("click",()=>{pending="giveall";askConfirm("Give this player every cosmetic?")});
+$("takeall").addEventListener("click",()=>{pending="takeall";askConfirm("Take away all of this player's cosmetics?")});
+$("no").addEventListener("click",()=>{pending=null;$("confirm").hidden=true});
+$("yes").addEventListener("click",async()=>{const a=pending;pending=null;$("confirm").hidden=true;if(!a)return;await act(a,{},a==="giveall"?"Gave every cosmetic.":a==="takeall"?"Took every cosmetic.":"Strikes cleared.")});
 }
 </script>
 </body>
