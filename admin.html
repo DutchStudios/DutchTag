@@ -42,6 +42,7 @@ li button{min-width:84px}
 .more{text-align:center;color:var(--mute);font-size:14px;padding:10px}
 .confirm{display:none;background:var(--bg);border-radius:10px;padding:10px;margin-top:8px}
 .confirm.on{display:block}
+#plist li{cursor:pointer}#plist small{color:var(--mute);display:block;font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -55,6 +56,12 @@ li button{min-width:84px}
 <div class="field"><label for="key">Admin key (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin key"></div>
 <div class="row"><div><label for="pid">Player ID</label><input id="pid" autocapitalize="characters" autocomplete="off" placeholder="Like 2266612AE0C552D7"></div><button id="load">Load</button></div>
 <div id="status"></div>
+</div>
+
+<div class="card">
+<div class="row"><div><label for="psearch">Players</label><input id="psearch" type="search" placeholder="Search by name or ID"></div><button id="refresh">Show players</button></div>
+<ul id="plist" style="margin-top:8px"></ul>
+<div class="more" id="pmore"></div>
 </div>
 
 <div class="card" id="player" hidden>
@@ -147,6 +154,36 @@ function drawList(){
   $("more").textContent=total>150?("Showing 150 of "+total+". Type to narrow it down."):(total?"":"Nothing matches.");
 }
 
+let players=[];
+async function listPlayers(){
+  const key=$("key").value.trim();
+  if(!key){status("Type your admin key first.","err");return}
+  status("Getting players…");
+  try{
+    const t=await login();
+    const d=await call("ExecuteCloudScript",{FunctionName:"AdminListPlayers",FunctionParameter:{AdminKey:key},GeneratePlayStreamEvent:false},t);
+    if(d.Error){status("CloudScript error: "+(d.Error.Message||d.Error.Error)+". Is the newest CloudScript deployed?","err");return}
+    const res=d.FunctionResult;
+    if(!res||!res.Success){status((res&&res.Reason)||"Couldn't get players.","err");return}
+    players=res.Players||[];status("Found "+players.length+" players. Tap one to open it.","ok");drawPlayers();
+  }catch(e){status("Couldn't reach PlayFab: "+e.message,"err")}
+}
+function ago(s){if(!s)return"never";const d=new Date(s);if(isNaN(d))return"";return d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+function drawPlayers(){
+  const q=$("psearch").value.trim().toUpperCase();
+  let l=players.filter(p=>!q||(p.Name||"").toUpperCase().includes(q)||p.Id.includes(q));
+  const total=l.length;l=l.slice(0,100);
+  $("plist").innerHTML=l.map(p=>'<li data-id="'+esc(p.Id)+'"><span><b>'+esc(p.Name||"(no name)")+'</b><small>'+esc(p.Id)+' · last on '+esc(ago(p.LastLogin))+'</small></span><button class="alt" data-id="'+esc(p.Id)+'">Open</button></li>').join("");
+  $("pmore").textContent=total>100?("Showing 100 of "+total+". Search to narrow it down."):(players.length&&!total?"No player matches.":"");
+}
+$("refresh").addEventListener("click",listPlayers);
+$("psearch").addEventListener("input",drawPlayers);
+$("plist").addEventListener("click",async e=>{
+  const li=e.target.closest("[data-id]");if(!li)return;
+  $("pid").value=li.dataset.id;
+  const r=await admin("get");
+  if(r){status("Loaded "+(r.Name||r.PlayerId)+".","ok");$("player").scrollIntoView({behavior:"smooth",block:"start"})}
+});
 $("load").addEventListener("click",async()=>{const r=await admin("get");if(r)status("Loaded "+(r.Name||r.PlayerId)+".","ok")});
 $("pid").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
 $("list").addEventListener("click",async e=>{
