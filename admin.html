@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DutchTag Admin</title>
+<meta name="theme-color" content="#123d2e">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0e1712);--card:light-dark(#fff,#18241d);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#5b6b63,#9fb2a7);--line:light-dark(#d9e2db,#2a3a31);--main:#1f6b4c;--acc:#ff7a3d;--bad:#d6453d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#123d2e;color:#fff;padding:18px 16px 16px}
+header h1{margin:0;font-size:24px;line-height:1.1}
+header p{margin:4px 0 0;color:#bfe3cf;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}.row>button{flex:none}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--main);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.bad{background:var(--bad)}
+button:disabled{opacity:.5}
+.field{margin-bottom:10px}
+#status{font-size:14px;min-height:20px;margin:6px 2px 0;color:var(--mute)}
+#status.err{color:var(--bad)}#status.ok{color:var(--main)}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.who b{font-size:20px}
+.stats{display:flex;gap:10px;margin:10px 0}
+.stat{flex:1;background:var(--bg);border-radius:10px;padding:10px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat strong{font-size:22px}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+li span{overflow-wrap:anywhere}
+li button{min-width:84px}
+.owned{color:var(--main);font-weight:600}
+.more{text-align:center;color:var(--mute);font-size:14px;padding:10px}
+.confirm{display:none;background:var(--bg);border-radius:10px;padding:10px;margin-top:8px}
+.confirm.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>DutchTag Admin</h1>
+<p>Give and take cosmetics and Shiny Rocks</p>
+</header>
+<main>
+<div class="card">
+<div class="field"><label for="key">Admin key (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin key"></div>
+<div class="row"><div><label for="pid">Player ID</label><input id="pid" autocapitalize="characters" autocomplete="off" placeholder="Like 2266612AE0C552D7"></div><button id="load">Load</button></div>
+<div id="status"></div>
+</div>
+
+<div class="card" id="player" hidden>
+<div class="who"><b id="pname"></b><small id="pidshow" style="color:var(--mute)"></small></div>
+<div class="stats">
+<div class="stat"><span>Shiny Rocks</span><strong id="rocks">0</strong></div>
+<div class="stat"><span>Cosmetics owned</span><strong id="count">0</strong></div>
+</div>
+<div class="row"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div>
+<div class="row" style="margin-top:10px"><button id="giveall" class="alt">Give all</button><button id="takeall" class="alt">Take all</button></div>
+<div class="confirm" id="confirm"><p id="confirmText" style="margin:0 0 8px"></p><div class="row"><button id="yes" class="bad">Yes, do it</button><button id="no" class="alt">Cancel</button></div></div>
+</div>
+
+<div class="card" id="cosm" hidden>
+<label for="search">Find a cosmetic</label>
+<input id="search" type="search" placeholder="Type a name, like BANANA">
+<div class="tabs"><button data-f="all" aria-pressed="true">All</button><button data-f="owned" aria-pressed="false">Owned</button><button data-f="not" aria-pressed="false">Not owned</button></div>
+<ul id="list"></ul>
+<div class="more" id="more"></div>
+</div>
+</main>
+<script>
+{
+const TITLE="1B273D";
+const API="https://"+TITLE.toLowerCase()+".playfabapi.com/Client/";
+const ALL=["BANANA HAT","CAT EARS","PARTY HAT","USHANKA","SWEATBAND","BASEBALL CAP","FOREHEAD MIRROR","PINEAPPLE HAT","WITCH HAT","COCONUT","SUNHAT","CLOCHE","COWBOY HAT","FEZ","TOP HAT","BASIC BEANIE","WHITE FEDORA","FLOWER CROWN","BIG EYEBROWS","NOSE RING","BASIC EARRINGS","TRIPLE EARRINGS","EYEBROW STUD","TRIANGLE SUNGLASSES","SKULL MASK","RIGHT EYEPATCH","LEFT EYEPATCH","DOUBLE EYEPATCH","GOGGLES","SURGICAL MASK","TORTOISESHELL SUNGLASSES","AVIATORS","ROUND SUNGLASSES","TREE PIN","BOWTIE","BASIC SCARF","ADMINISTRATOR BADGE","EARLY ACCESS","CRYSTALS PIN","CANYON PIN","CITY PIN","GORILLA PIN","NECK SCARF","GOLDEN HEAD","MOD STICK","MUMMY WRAP","WITCH NOSE","PAPERBAG HAT","PUMPKIN HAT","CLOWN WIG","CLOWN NOSE","CLOWN FRILL","CLOWN SET","VAMPIRE WIG","VAMPIRE FANGS","VAMPIRE COLLAR","VAMPIRE SET","WEREWOLF EARS","WEREWOLF FACE","WEREWOLF CLAWS","WEREWOLF SET","PIRATE BANDANA","STAR PRINCESS TIARA","STAR PRINCESS GLASSES","STAR PRINCESS WAND","STAR PRINCESS SET","SUNNY SUNHAT","CHROME COWBOY HAT","TURKEY FINGER PUPPET","FACE SCARF","MAPLE LEAF","TURKEY LEG","CHEFS HAT","SANTA SET","CANDY CANE","SNOWMAN HAT","GIFT HAT","ELF HAT","ORNAMENT EARRINGS","2022 GLASSES","SPARKLER","NOSE SNOWFLAKE","SANTA BEARD","SANTA HAT","HEADPHONES1","BOXY SUNGLASSES","ORANGE POMPOM HAT","BLUE POMPOM HAT","STRIPE POMPOM HAT","PATTERN POMPOM HAT","ROSY CHEEKS","ICICLE","WHITE EARMUFFS","PINK EARMUFFS","GREEN EARMUFFS","BLACK EARMUFFS","RED ROSE","BLACK ROSE","PINK ROSE","GOLD ROSE","CHEST HEART","BOX OF CHOCOLATES HAT","HEART POMPOM HAT","HEART GLASSES","THUMB PARTYHATS","GT1 BADGE","PLUNGER HAT","SAUCEPAN HAT","COOKIE JAR","REGULAR WRENCH","GOLD WRENCH","REGULAR FORK AND KNIFE","GOLD FORK AND KNIFE","FOUR LEAF CLOVER","GOLDEN FOUR LEAF CLOVER","EMPEROR NOSE BUTTERFLY","WHITE BUNNY EARS","BROWN BUNNY EARS","BITE ONION","LEPRECHAUN HAT","MOUNTAIN PIN","CHERRY BLOSSOM BRANCH","CHERRY BLOSSOM BRANCH ROSE GOLD","BLUE LILY HAT","PURPLE LILY HAT","YELLOW RAIN HAT","PAINTED EGG HAT","YELLOW RAIN SHAWL","POCKET GORILLA BUN YELLOW","POCKET GORILLA BUN BLUE","POCKET GORILLA BUN PINK","YELLOW HAND BOOTS","CLOUD HAND BOOTS","GOLDEN HAND BOOTS","BLACK UMBRELLA","COLORFUL UMBRELLA","GOLDEN UMBRELLA","FOREHEAD EGG","BLACK LONGHAIR WIG","RED LONGHAIR WIG","ELECTRO HELM","LIGHTNING MAKEUP","BONGOS","DRUM SET","ACOUSTIC GUITAR","GOLDEN ACOUSTIC GUITAR","ELECTRIC GUITAR","GOLDEN ELECTRIC GUITAR","BUBBLER","POPSICLE","RUBBER DUCK","SPILLED ICE CREAM","FLAMINGO FLOATIE","BLUE SHUTTERS","BLACK SHUTTERS","GREEN SHUTTERS","RED SHUTTERS","SUNBURN","SUNSCREEN","SEAGULL","Slingshot","PAINTBALL FOREST VEST","PAINTBALL FOREST VISOR","PAINTBALL SNOW VISOR","PAINTBALL SNOW VEST","STICKABLE TARGET","STAR BALLOON","CARDBOARD ARMOR","CARDBOARD HELMET","DIAMOND BALLOON","CHOCOLATE DONUT BALLOON","HEART BALLOON","GORILLA ARMOR","PAINTBALL GORILLA VISOR","ROCKIN MOHAWK","SPIKED ARMOR","SPIKED HELMET","FINGER FLAG","HIGH TECH SLINGSHOT","CARDBOARD ARMOR SET","SPIKED ARMOR SET","GORILLA ARMOR SET","BULGING GOOGLY EYES","CLOWN CAP","CLOWN NOSE 22","CLOWN VEST","PUMPKIN HEAD HAPPY","PUMPKIN HEAD SCARY","ROBOT BODY","ROBOT HEAD","SHERIFF VEST","SHERIFF HAT","SHERIFF MUSTACHE","SLINKY EYES","SUPER HERO BODY","SUPER HERO HEADBAND","UNICORN TUTU","UNICORN CROWN","UNICORN STAFF","GIANT CANDY BAR","CANDY BAR FUN SIZE","GHOST BALLOON","SPIDER WEB UMBRELLA","DEADSHOT","YORICK","SHERIFF SET","ROBOT SET","CLOWN 22 SET","SUPER HERO SET","UNICORN PRINCESS SET","PINK DONUT BALLOON","TURKEY TOY","CRANBERRY CAN","FRYING PAN","BALLOON TURKEY","CANDY APPLE","CARAMEL APPLE","LADLE","TURKEY LEG 22","PIE SLICE","PIE HAT","CORN ON THE COB","FINGER OLIVES","MOUTH WHEAT","SCARECROW HAT","LHACR.","LMABP.","LMABQ.","LMABR.","LMABS.","LHACS.","LMABT.","LBACA.","LMABU.","LBACB.","LHACT.","LHACU.","LHACV.","LBACC.","LMABV.","LHACW.","LMABW.","LHACX.","LHACY.","LBACD.","LBACE.","LBACF.","LHACZ.","LMABX.","LMABY.","LMABZ.","LMACA.","LHADA.","LSAAO.","LSAAN.","LBACG.","LFABX.","LHADC.","LHADD.","LHADE.","LHADF.","LHADG.","LFABY.","LBACH.","LBACI.","LMACB.","LMACC.","LMACD.","LSAAP.","LSAAQ.","LBACJ.","LHADH.","LMACK.","LMACJ.","LMACI.","LMACH.","LMACG.","LBACK.","LSAAR.","LFABZ.","LFACA.","LSAAP2.","LMACL.","LFACB.","LFACC.","LHADI.","LHADJ.","LMACM.","LMACN.","LMACO.","LMACP.","LBACL.","LFACD.","LMACQ.","LHADK.","LMACR.","LMACS.","LBACM.","LBACN.","LBACO.","LBACP.","LHADL.","LHADM.","LBACQ.","LBACR.","LBACS.","LMACT.","LMACU.","LMACV.","LMACW.","LMACX.","LMACY.","LHADN.","LHADO.","LHADP.","LHADQ.","LFACE.","LBACT.","LBACU.","LBACV.","LBACW.","LMACZ.","LMADA.","LMADB.","LMADC.","LMADD.","LMADE.","LMADF.","LMADG.","LMADH.","LMADJ.","LMADK.","LFACF.","LSAAT.","LMADI.","LMADL.","LHADR.","LHADS.","LHADT.","LHADU.","LHADV.","LFACG.","LFACH.","LFACI.","LFACJ.","LBACX.","LBACY.","LBACZ.","LBADA.","LMADM.","LMADN.","LMADO.","LMADP.","LMADQ.","LMADR.","LMADS.","LMADT.","LMADU.","LMADV.","LSAAV.","LSAAW.","LSAAX.","LSAAY.","LBADB.","LSAAS.","LSAAU.","LHADW.","LHADX.","LHADY.","LFACK.","LBADC.","LBADD.","LBADE.","LMADW.","LMADX.","LMADY.","LMADZ.","LMAEA.","LMAEB.","LMAEC.","LMAED.","LMAEE.","LMAEF.","LMAEG.","LMAEH.","LMAEI.","LMAEJ.","LHADZ.","LFACL.","LHAEA.","LHAEB.","LMAEK.","LMAEL.","LMAEM.","LMAEN.","LHAEC.","LHAED.","LHAEE.","LFACM.","LFACN.","LMAEO.","LMAEP.","LMAEQ.","LMAER.","LMAES.","LMAET.","LMAEU.","LBADF.","LBADG.","LBADH.","LBADI.","LBADJ.","LBADK.","LBADL.","LBADM.","LSAAZ.","LSABA.","LMAEV.","LMAEW.","LMAEX.","LMAEY.","LBADN.","LMAEZ.","LHAEF.","LHAEG.","LHAEH.","LHAEI.","LFACO.","LFACP.","LBADO.","LBADP.","LBADQ.","LMAFA.","LMAFB.","LMAFC.","LMAFD.","LMAFE.","LMAFF.","LMAFG.","LMAFH.","LMAFI.","LSABB.","LHAEJ.","LHAEK.","LHAEL.","LHAEM.","LFACQ.","LFACR.","LBADR.","LBADS.","LBADT.","LBADU.","LBADV.","LMAFJ.","LMAFK.","LMAFL.","LMAFM.","LMAFN.","LMAFO.","LMAFP.","LMAFQ.","LMAFR.","LMAFS.","LSABC.","LFACS.","LFACT.","LFACU.","LFACV.","LFACW.","LFACX.","LFACY.","LFACZ.","LHAEN.","LHAEO.","LHAEP.","LFADA.","LFADB.","LFADC.","LFADD.","LBADW.","LBADX.","LBADY.","LBADZ.","LMAFT.","LMAFU.","LMAFV.","LMAFW.","LMAFX.","LMAFY.","LMAFZ.","LMAGA.","LMAGB.","LMAGC.","LMAGD.","LMAGE.","LHAEQ.","LHAER.","LHAES.","LHAET.","LHAEU.","LFADE.","LBAEA.","LBAEB.","LBAEC.","LBAED.","LBAEE.","LMAGF.","LMAGG.","LMAGH.","LMAGI.","LMAGJ.","LMAGK.","LMAGL.","LMAGM.","LMAGN.","LMAGO.","LMAGP.","LMAGQ.","LHAEV.","LHAEW.","LHAEX.","LHAEY.","LFADF.","LFADG.","LFADH.","LFADI.","LBAEF.","LBAEG.","LBAEH.","LMAGR.","LMAGS.","LMAGU.","LMAGV.","LMAGW.","LMAGX.","LMAGY.","LMAGZ.","LBAEI.","LHAEZ.","LHAFA.","LHAFB.","LHAFC.","LBAEJ.","LBAEK.","LBAEL.","LBAEM.","LBAEN.","LMAHA.","LMAHB.","LMAHD.","LMAHE.","LSABD.","LMAHF.","LMAHG.","LMAHI.","LMAHJ.","LMAHK.","LMAHO.","LHAFD.","LMAHM.","LMAHN.","LMAHP.","LHAFE.","LHAFF.","LHAFG.","LFADJ.","LFADK.","LBAEP.","LBAEQ.","LBAER.","LBAES.","LMAHS.","LSABE.","LBAEO.","LMAHQ.","LMAHR.","LMACE.","LMACF."];
+const $=id=>document.getElementById(id);
+let ticket=null, current=null, filter="all", pending=null;
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function status(msg,kind){const s=$("status");s.textContent=msg;s.className=kind||""}
+
+function deviceId(){
+  let id=null;
+  try{id=localStorage.getItem("dtAdminDevice")}catch(e){}
+  if(!id){id="DutchTagAdmin-"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("dtAdminDevice",id)}catch(e){}}
+  return id;
+}
+
+async function call(path,body,auth){
+  const h={"Content-Type":"application/json"};
+  if(auth)h["X-Authorization"]=auth;
+  const r=await fetch(API+path,{method:"POST",headers:h,body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);
+  if(!j||j.code!==200)throw new Error((j&&j.errorMessage)||("PlayFab error "+r.status));
+  return j.data;
+}
+
+async function login(){
+  if(ticket)return ticket;
+  const d=await call("LoginWithCustomID",{TitleId:TITLE,CustomId:deviceId(),CreateAccount:true});
+  ticket=d.SessionTicket;return ticket;
+}
+
+async function admin(action,extra){
+  const key=$("key").value.trim(), pid=$("pid").value.trim().toUpperCase();
+  if(!key){status("Type your admin key first.","err");return null}
+  if(!pid){status("Type a player ID first.","err");return null}
+  status("Working…");
+  try{
+    const t=await login();
+    let d;
+    try{d=await call("ExecuteCloudScript",{FunctionName:"AdminRemote",FunctionParameter:Object.assign({AdminKey:key,TargetPlayerId:pid,Action:action},extra||{}),GeneratePlayStreamEvent:false},t)}
+    catch(e){if(/session|ticket|auth/i.test(e.message)){ticket=null;d=await call("ExecuteCloudScript",{FunctionName:"AdminRemote",FunctionParameter:Object.assign({AdminKey:key,TargetPlayerId:pid,Action:action},extra||{}),GeneratePlayStreamEvent:false},await login())}else throw e}
+    if(d.Error){status("CloudScript error: "+(d.Error.Message||d.Error.Error)+". Is the newest CloudScript deployed?","err");return null}
+    const res=d.FunctionResult;
+    if(!res){status("No answer from CloudScript. Is the newest CloudScript deployed?","err");return null}
+    if(!res.Success){status(res.Reason||"That didn't work.","err");return null}
+    current=res;render();return res;
+  }catch(e){status("Couldn't reach PlayFab: "+e.message,"err");return null}
+}
+
+function render(){
+  if(!current)return;
+  $("player").hidden=false;$("cosm").hidden=false;
+  $("pname").textContent=current.Name||"(no name)";
+  $("pidshow").textContent=current.PlayerId;
+  $("rocks").textContent=Number(current.Rocks).toLocaleString();
+  $("count").textContent=current.Owned.length+" / "+ALL.length;
+  drawList();
+}
+
+function drawList(){
+  if(!current)return;
+  const owned=new Set(current.Owned);
+  const q=$("search").value.trim().toUpperCase();
+  let items=ALL.filter(n=>(!q||n.toUpperCase().includes(q))&&(filter==="all"||(filter==="owned")===owned.has(n)));
+  const total=items.length;items=items.slice(0,150);
+  $("list").innerHTML=items.map(n=>{const o=owned.has(n);return '<li><span'+(o?' class="owned"':'')+'>'+esc(n)+'</span><button class="'+(o?"bad":"")+'" data-n="'+esc(n)+'" data-a="'+(o?"take":"give")+'">'+(o?"Take":"Give")+'</button></li>'}).join("");
+  $("more").textContent=total>150?("Showing 150 of "+total+". Type to narrow it down."):(total?"":"Nothing matches.");
+}
+
+$("load").addEventListener("click",async()=>{const r=await admin("get");if(r)status("Loaded "+(r.Name||r.PlayerId)+".","ok")});
+$("pid").addEventListener("keydown",e=>{if(e.key==="Enter")$("load").click()});
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  b.disabled=true;
+  const r=await admin(b.dataset.a,{ItemId:b.dataset.n});
+  if(r)status((b.dataset.a==="give"?"Gave ":"Took ")+b.dataset.n+".","ok");else b.disabled=false;
+});
+$("setrocks").addEventListener("click",async()=>{
+  const v=$("newrocks").value;if(v===""){status("Type a number of rocks.","err");return}
+  const r=await admin("setrocks",{Rocks:Number(v)});if(r)status("Rocks set to "+Number(r.Rocks).toLocaleString()+".","ok");
+});
+function ask(action,text){pending=action;$("confirmText").textContent=text;$("confirm").classList.add("on")}
+$("giveall").addEventListener("click",()=>ask("giveall","Give this player every cosmetic?"));
+$("takeall").addEventListener("click",()=>ask("takeall","Take away ALL of this player's cosmetics?"));
+$("no").addEventListener("click",()=>{pending=null;$("confirm").classList.remove("on")});
+$("yes").addEventListener("click",async()=>{const a=pending;$("confirm").classList.remove("on");pending=null;if(!a)return;const r=await admin(a);if(r)status(a==="giveall"?"Gave every cosmetic.":"Took every cosmetic.","ok")});
+$("search").addEventListener("input",drawList);
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawList()}));
+}
+</script>
+</body>
+</html>
