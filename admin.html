@@ -72,6 +72,8 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 <nav role="tablist" id="nav">
 <button role="tab" data-tab="home" aria-selected="true">Home</button>
 <button role="tab" data-tab="players" aria-selected="false">Players</button>
+<button role="tab" data-tab="reports" aria-selected="false">Reports <span class="tag new" id="repBadge" hidden></span></button>
+<button role="tab" data-tab="flags" aria-selected="false">Flags <span class="tag ban" id="flagBadge" hidden></span></button>
 <button role="tab" data-tab="bans" aria-selected="false">Bans</button>
 <button role="tab" data-tab="staff" aria-selected="false">Staff</button>
 <button role="tab" data-tab="log" aria-selected="false">Log</button>
@@ -95,6 +97,16 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 <div class="card"><div class="flex"><div><label for="psearch">Search by name or ID</label><input id="psearch" type="search" placeholder="Name or player ID"></div><button id="refresh" class="alt">Refresh</button></div></div>
 <div class="card"><ul id="plist"></ul><div class="more" id="pmore"></div></div>
 <div class="card"><h2>Open by ID</h2><div class="flex"><div><label for="pid">Player ID</label><input id="pid" autocapitalize="characters" autocomplete="off" placeholder="Like 2266612AE0C552D7"></div><button id="load">Open</button></div><small style="display:block;margin-top:6px">For players who haven't opened the game since the list started.</small></div>
+</section>
+
+<section id="tab-reports" hidden>
+<div class="card"><div class="flex"><div><label for="rf">Show</label><select id="rf"><option value="open">Open reports</option><option value="all">All reports</option></select></div><button class="alt" id="repRefresh">Refresh</button></div><small style="display:block;margin-top:6px">From the report buttons on the in-game scoreboard. 3 slurs/toxic reports from different players in 10 minutes = automatic 1 hour mute.</small></div>
+<div class="card"><ul id="rlist"></ul></div>
+</section>
+
+<section id="tab-flags" hidden>
+<div class="card"><div class="flex"><div><label for="ff">Show</label><select id="ff"><option value="open">Open flags</option><option value="all">All flags</option></select></div><button class="alt" id="flagRefresh">Refresh</button></div><small style="display:block;margin-top:6px">Things a player's own game noticed, like moving way too fast or teleporting. Check before you ban: lag can cause false flags.</small></div>
+<div class="card"><ul id="flist"></ul></div>
 </section>
 
 <section id="tab-bans" hidden>
@@ -195,7 +207,7 @@ async function cs(fn,params){
   }catch(e){status("Couldn't reach PlayFab: "+e.message,"err");return null}
 }
 
-function showTab(k){tab=k;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));["home","players","bans","staff","log"].forEach(x=>$("tab-"+x).hidden=x!==k)}
+function showTab(k){tab=k;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));["home","players","reports","flags","bans","staff","log"].forEach(x=>$("tab-"+x).hidden=x!==k)}
 document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 
 async function overview(){
@@ -205,6 +217,19 @@ async function overview(){
   $("slist").innerHTML=(r.Staff||[]).sort((a,b)=>["Owner","Moderator","Helper"].indexOf(a.Rank)-["Owner","Moderator","Helper"].indexOf(b.Rank)).map(s=>'<li class="row" data-id="'+esc(s.Id)+'"><div class="grow"><b>'+esc(s.Name||s.Id)+' <span class="tag '+(s.Rank==="Owner"?"ban":"new")+'">'+esc(s.Rank)+'</span></b><small>'+esc(s.Id)+'</small></div><small>Open ›</small></li>').join("")||'<li><small>No staff yet besides you.</small></li>';
   $("log").innerHTML=r.Log.map(l=>'<li class="row" style="cursor:default"><div class="grow">'+esc(l.txt)+'<small style="display:block">'+esc(when(l.t))+'</small></div></li>').join("")||'<li><small>Nothing yet.</small></li>';
   return true;
+}
+let reports=[],flags=[];
+async function loadReports(){
+  const r=await cs("AdminReports");if(!r)return;
+  reports=r.Reports||[];flags=r.Flags||[];drawReports();
+}
+function drawReports(){
+  const ro=reports.filter(x=>!x.done).length,fo=flags.filter(x=>!x.done).length;
+  $("repBadge").hidden=!ro;$("repBadge").textContent=ro;$("flagBadge").hidden=!fo;$("flagBadge").textContent=fo;
+  const rl=reports.filter(x=>$("rf").value==="all"||!x.done);
+  $("rlist").innerHTML=rl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag '+(x.why==="Toxic"?"new":"ban")+'">'+esc(x.why)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>Reported by '+esc(x.byName||x.by)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt" data-dismiss="'+esc(x.id)+'" data-type="report">Dismiss</button>')+'</li>').join("")||'<li><small>No reports.</small></li>';
+  const fl=flags.filter(x=>$("ff").value==="all"||!x.done);
+  $("flist").innerHTML=fl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag ban">'+esc(x.kind)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>'+esc(x.detail)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt" data-dismiss="'+esc(x.id)+'" data-type="flag">Dismiss</button>')+'</li>').join("")||'<li><small>No flags.</small></li>';
 }
 async function listPlayers(){
   const r=await cs("AdminListPlayers");if(!r)return;
@@ -217,7 +242,11 @@ function drawPlayers(){
   $("plist").innerHTML=l.map(p=>'<li class="row" data-id="'+esc(p.Id)+'"><div class="grow"><b>'+esc(p.Name||"(no name)")+'</b><small>'+esc(p.Id)+' · last on '+esc(when(p.LastLogin))+'</small></div><small>Open ›</small></li>').join("")||'<li><small>'+(players.length?"No player matches.":"No players yet. Players show up after they open the game.")+'</small></li>';
   $("pmore").textContent=total>100?("Showing 100 of "+total+". Search to narrow it down."):"";
 }
-$("unlock").addEventListener("click",async()=>{status("Unlocking…");if(await overview()){status("Unlocked.","ok");listPlayers()}});
+$("unlock").addEventListener("click",async()=>{status("Unlocking…");if(await overview()){status("Unlocked.","ok");listPlayers();loadReports()}});
+$("repRefresh").addEventListener("click",loadReports);
+$("flagRefresh").addEventListener("click",loadReports);
+$("rf").addEventListener("change",drawReports);
+$("ff").addEventListener("change",drawReports);
 $("key").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
 $("refresh").addEventListener("click",listPlayers);
 $("psearch").addEventListener("input",drawPlayers);
@@ -227,7 +256,7 @@ async function act(action,extra,msg){
   if(!current)return null;
   status("Working…");
   const r=await cs("AdminRemote",Object.assign({TargetPlayerId:current.PlayerId,Action:action},extra||{}));
-  if(r){current=r;render();status(msg||"Done.","ok");if(msg)toast(msg);if(["ban","unban","strike","clearstrikes"].includes(action))overview()}
+  if(r){current=r;render();status(msg||"Done.","ok");if(msg)toast(msg);if(["ban","unban","strike","clearstrikes"].includes(action)){overview();loadReports()}}
   return r;
 }
 async function openPlayer(id){
@@ -260,6 +289,8 @@ function drawList(){
 }
 
 document.addEventListener("click",async e=>{
+  const dm=e.target.closest("[data-dismiss]");
+  if(dm){e.stopPropagation();dm.disabled=true;const r=await cs("AdminDismiss",{Id:dm.dataset.dismiss,Type:dm.dataset.type});if(r){toast("Dismissed.");loadReports()}else dm.disabled=false;return}
   const ub=e.target.closest("[data-unban]");
   if(ub){e.stopPropagation();ub.disabled=true;const r=await cs("AdminRemote",{TargetPlayerId:ub.dataset.unban,Action:"unban"});if(r){toast("Unbanned "+(r.Name||r.PlayerId)+".");overview()}else ub.disabled=false;return}
   const row=e.target.closest("li.row[data-id]");if(row&&!e.target.closest("button")){openPlayer(row.dataset.id)}
