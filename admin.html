@@ -73,6 +73,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 <button role="tab" data-tab="home" aria-selected="true">Home</button>
 <button role="tab" data-tab="players" aria-selected="false">Players</button>
 <button role="tab" data-tab="bans" aria-selected="false">Bans</button>
+<button role="tab" data-tab="staff" aria-selected="false">Staff</button>
 <button role="tab" data-tab="log" aria-selected="false">Log</button>
 </nav>
 </div></header>
@@ -98,6 +99,15 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 
 <section id="tab-bans" hidden>
 <div class="card"><h2>Banned players</h2><small>Bans from this app and from strikes. Expired bans drop off on their own.</small><ul id="blist" style="margin-top:6px"></ul></div>
+</section>
+
+<section id="tab-staff" hidden>
+<div class="card"><h2>Staff</h2><small>Ranks come from badges: Owner = CITY PIN, Moderator = CANYON PIN, Helper = TREE PIN. To add someone, open them in Players and pick a rank.</small><ul id="slist" style="margin-top:6px"></ul></div>
+<div class="card"><h2>What each rank can do</h2><ul>
+<li class="row" style="cursor:default"><div class="grow"><b>Owner</b><small>Everything: all bans, unban, cosmetics, rocks, adding staff</small></div></li>
+<li class="row" style="cursor:default"><div class="grow"><b>Moderator</b><small>Mute, kick, strikes, bans up to 1 day, view reports</small></div></li>
+<li class="row" style="cursor:default"><div class="grow"><b>Helper</b><small>View reports and flags, send players to mods</small></div></li>
+</ul><small style="display:block;margin-top:6px">The in-game mod menu comes with the 5.5 update.</small></div>
 </section>
 
 <section id="tab-log" hidden>
@@ -132,6 +142,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 </div>
 <div class="flex" style="margin-top:10px"><button class="bad" id="banGo">Ban now</button><button class="alt" id="banCancel">Cancel</button></div>
 </div>
+<div class="box"><h3>Staff rank</h3><div class="flex"><div><label for="rankSel">Rank</label><select id="rankSel"><option value="">Not staff</option><option>Helper</option><option>Moderator</option><option>Owner</option></select></div><button id="rankGo">Save rank</button></div><small style="display:block;margin-top:6px">Gives or takes the badge for that rank.</small></div>
 <div class="box"><h3>Strike history</h3><ul id="pstrikes"></ul><div style="margin-top:8px"><button class="alt" id="clearStrikes">Clear strikes</button></div></div>
 <div class="box"><h3>Admin note</h3><textarea id="note" rows="2" maxlength="500" placeholder="Only admins see this"></textarea><div style="margin-top:8px"><button class="alt" id="noteGo">Save note</button></div></div>
 <div class="box"><h3>Shiny Rocks</h3><div class="flex"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div></div>
@@ -184,13 +195,14 @@ async function cs(fn,params){
   }catch(e){status("Couldn't reach PlayFab: "+e.message,"err");return null}
 }
 
-function showTab(k){tab=k;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));["home","players","bans","log"].forEach(x=>$("tab-"+x).hidden=x!==k)}
+function showTab(k){tab=k;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===k));["home","players","bans","staff","log"].forEach(x=>$("tab-"+x).hidden=x!==k)}
 document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 
 async function overview(){
   const r=await cs("AdminOverview");if(!r)return false;
   $("sTotal").textContent=r.Total;$("sToday").textContent=r.Today;$("sHour").textContent=r.Hour;$("sBans").textContent=r.Bans.length;
   $("blist").innerHTML=r.Bans.sort((a,b)=>(b.T||"").localeCompare(a.T||"")).map(b=>'<li class="row" data-id="'+esc(b.Id)+'"><div class="grow"><b>'+esc(b.Name||b.Id)+'</b><small>'+esc(b.Why)+' · '+(b.Until?esc(left(b.Until)):"forever")+'</small></div><button class="alt" data-unban="'+esc(b.Id)+'">Unban</button></li>').join("")||'<li><small>Nobody is banned.</small></li>';
+  $("slist").innerHTML=(r.Staff||[]).sort((a,b)=>["Owner","Moderator","Helper"].indexOf(a.Rank)-["Owner","Moderator","Helper"].indexOf(b.Rank)).map(s=>'<li class="row" data-id="'+esc(s.Id)+'"><div class="grow"><b>'+esc(s.Name||s.Id)+' <span class="tag '+(s.Rank==="Owner"?"ban":"new")+'">'+esc(s.Rank)+'</span></b><small>'+esc(s.Id)+'</small></div><small>Open ›</small></li>').join("")||'<li><small>No staff yet besides you.</small></li>';
   $("log").innerHTML=r.Log.map(l=>'<li class="row" style="cursor:default"><div class="grow">'+esc(l.txt)+'<small style="display:block">'+esc(when(l.t))+'</small></div></li>').join("")||'<li><small>Nothing yet.</small></li>';
   return true;
 }
@@ -229,7 +241,8 @@ async function openPlayer(id){
 function render(){
   if(!current)return;
   const c=current,n=(c.Strikes||[]).length;
-  $("pname").textContent=c.Name||"(no name)";$("pidshow").textContent=c.PlayerId;
+  $("pname").textContent=(c.Name||"(no name)")+(c.Rank?" · "+c.Rank:"");
+  $("rankSel").value=c.Rank||"";$("pidshow").textContent=c.PlayerId;
   $("pstr").textContent=n+" / 4";$("pdots").innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<n?"f":"")+'"></i>').join("");
   $("prock").textContent=Number(c.Rocks).toLocaleString();$("pcos").textContent=c.Owned.length+" / "+ALL.length;
   $("pban").innerHTML=c.Ban?'<div class="box" style="border-color:var(--bad)"><b style="color:var(--bad)">Banned '+(c.Ban.until?"("+esc(left(c.Ban.until))+")":"forever")+'</b><br><small>'+esc(c.Ban.why)+'</small></div>':"";
@@ -263,6 +276,7 @@ $("banCancel").addEventListener("click",()=>$("banBox").hidden=true);
 $("banGo").addEventListener("click",async()=>{$("banGo").disabled=true;const h=+$("banLen").value;await act("ban",{Hours:h,Reason:$("banWhy").value.trim()},(current.Name||"Player")+" is banned "+(h?"for "+$("banLen").selectedOptions[0].text:"forever")+".");$("banGo").disabled=false;$("banBox").hidden=true;$("banWhy").value=""});
 $("unbanBtn").addEventListener("click",()=>act("unban",{},"Unbanned."));
 $("clearStrikes").addEventListener("click",()=>{pending="clearstrikes";$("confirmText").textContent="";askConfirm("Clear every strike on this player? Bans already given stay until you unban.")});
+$("rankGo").addEventListener("click",async()=>{const v=$("rankSel").value;const r=await act("setrank",{Rank:v},v?(current.Name||"Player")+" is now "+v+".":"Removed from staff.");if(r)overview()});
 $("noteGo").addEventListener("click",()=>act("note",{Note:$("note").value},"Note saved."));
 $("setrocks").addEventListener("click",()=>{const v=$("newrocks").value;if(v===""){status("Type a number of rocks.","err");return}act("setrocks",{Rocks:Number(v)},"Rocks set to "+Number(v).toLocaleString()+".")});
 $("list").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;b.disabled=true;const r=await act(b.dataset.a,{ItemId:b.dataset.n},(b.dataset.a==="give"?"Gave ":"Took ")+b.dataset.n+".");if(!r)b.disabled=false});
