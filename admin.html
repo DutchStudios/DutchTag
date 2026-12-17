@@ -63,6 +63,9 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 .more{text-align:center;color:var(--mute);font-size:14px;padding:10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#123d2e;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:9;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body:not([data-rank="Owner"]) .need-owner,body[data-rank="Helper"] .need-mod{display:none!important}
+#whoami{margin-top:8px;font-size:14px}
+.pw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.5px;user-select:all}
 </style>
 </head>
 <body>
@@ -81,15 +84,16 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 </div></header>
 <main>
 <div class="card">
-<div class="flex"><div><label for="key">Admin password (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin password"></div><button id="unlock">Unlock</button></div>
+<div class="flex"><div><label for="key">Your password (not saved)</label><input id="key" type="password" autocomplete="off" placeholder="Your admin password"></div><button id="unlock">Unlock</button></div>
 <div id="status"></div>
+<div id="whoami" hidden></div>
 </div>
 
 <section id="tab-home">
 <div class="big"><div><span>Players total</span><strong id="sTotal">–</strong></div><div><span>Played today</span><strong id="sToday">–</strong></div><div><span>Last hour</span><strong id="sHour">–</strong></div><div><span>Banned now</span><strong id="sBans">–</strong></div></div>
 <div class="card"><h2>Strike ladder</h2><small>Each strike moves a player one step up. Strikes are kept forever unless you clear them.</small>
 <div class="ladder"><div><b>1</b>Warning</div><div><b>2</b>1 hour ban</div><div><b>3</b>1 day ban</div><div><b>4</b>Permanent ban</div></div></div>
-<div class="card"><h2>Discord alerts</h2><small>Bans, strikes, cosmetics changes and new players ping your staff channel.</small><div style="margin-top:8px"><button class="alt" id="discordTest">Send Discord test</button></div></div>
+<div class="card need-owner"><h2>Discord alerts</h2><small>Bans, strikes, cosmetics changes and new players ping your staff channel.</small><div style="margin-top:8px"><button class="alt" id="discordTest">Send Discord test</button></div></div>
 <div class="card"><h2>Coming in 5.5</h2><small>Mutes, kicks, reports, cheat flags, appeals, the ban message in game and the wrist mod menu need the 5.5 game update.</small></div>
 </section>
 
@@ -116,10 +120,17 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 <section id="tab-staff" hidden>
 <div class="card"><h2>Staff</h2><small>Ranks come from badges: Owner = CITY PIN, Moderator = CANYON PIN, Helper = TREE PIN. To add someone, open them in Players and pick a rank.</small><ul id="slist" style="margin-top:6px"></ul></div>
 <div class="card"><h2>What each rank can do</h2><ul>
-<li class="row" style="cursor:default"><div class="grow"><b>Owner</b><small>Everything: all bans, unban, cosmetics, rocks, adding staff</small></div></li>
-<li class="row" style="cursor:default"><div class="grow"><b>Moderator</b><small>Mute, kick, strikes, bans up to 1 day, view reports</small></div></li>
-<li class="row" style="cursor:default"><div class="grow"><b>Helper</b><small>View reports and flags, send players to mods</small></div></li>
-</ul><small style="display:block;margin-top:6px">The in-game mod menu comes with the 5.5 update.</small></div>
+<li class="row" style="cursor:default"><div class="grow"><b>Owner</b><small>Everything: all bans, cosmetics, rocks, staff ranks and passwords</small></div></li>
+<li class="row" style="cursor:default"><div class="grow"><b>Moderator</b><small>In this app: strikes, bans (not forever), unban, unmute, remove timeouts, notes, dismiss reports</small></div></li>
+<li class="row" style="cursor:default"><div class="grow"><b>Helper</b><small>In this app: look at players, reports, flags and bans only</small></div></li>
+</ul></div>
+<div class="card need-owner"><h2>Staff passwords</h2><small>Give each staff member their own password for this app. Remove it if they get demoted or leak it. Your owner password stays the same.</small>
+<div class="flex" style="margin-top:10px">
+<div><label for="kName">Who is it for</label><input id="kName" maxlength="30" placeholder="Like Sam"></div>
+<div><label for="kRank">Rank</label><select id="kRank"><option>Moderator</option><option>Helper</option></select></div>
+<button id="kMake">Make password</button>
+</div>
+<ul id="klist" style="margin-top:10px"></ul></div>
 </section>
 
 <section id="tab-log" hidden>
@@ -137,11 +148,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 <div class="stat"><span>Cosmetics</span><strong id="pcos"></strong></div>
 </div>
 <div class="acts">
-<button class="warn" id="strikeBtn">Give strike</button>
-<button class="bad" id="banBtn">Ban</button>
-<button class="alt" id="unbanBtn">Unban</button>
-<button class="alt" id="unmuteBtn">Unmute</button>
-<button class="alt" id="untimeoutBtn">Remove timeout</button>
+<button class="need-mod warn" id="strikeBtn">Give strike</button>
+<button class="need-mod bad" id="banBtn">Ban</button>
+<button class="need-mod alt" id="unbanBtn">Unban</button>
+<button class="need-mod alt" id="unmuteBtn">Unmute</button>
+<button class="need-mod alt" id="untimeoutBtn">Remove timeout</button>
 </div>
 <div class="box" id="strikeBox" hidden>
 <h3>Give a strike</h3>
@@ -156,11 +167,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
 </div>
 <div class="flex" style="margin-top:10px"><button class="bad" id="banGo">Ban now</button><button class="alt" id="banCancel">Cancel</button></div>
 </div>
-<div class="box"><h3>Staff rank</h3><div class="flex"><div><label for="rankSel">Rank</label><select id="rankSel"><option value="">Not staff</option><option>Helper</option><option>Moderator</option><option>Owner</option></select></div><button id="rankGo">Save rank</button></div><small style="display:block;margin-top:6px">Gives or takes the badge for that rank.</small></div>
-<div class="box"><h3>Strike history</h3><ul id="pstrikes"></ul><div style="margin-top:8px"><button class="alt" id="clearStrikes">Clear strikes</button></div></div>
-<div class="box"><h3>Admin note</h3><textarea id="note" rows="2" maxlength="500" placeholder="Only admins see this"></textarea><div style="margin-top:8px"><button class="alt" id="noteGo">Save note</button></div></div>
-<div class="box"><h3>Shiny Rocks</h3><div class="flex"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div></div>
-<div class="box"><h3>Cosmetics</h3>
+<div class="box need-owner"><h3>Staff rank</h3><div class="flex"><div><label for="rankSel">Rank</label><select id="rankSel"><option value="">Not staff</option><option>Helper</option><option>Moderator</option><option>Owner</option></select></div><button id="rankGo">Save rank</button></div><small style="display:block;margin-top:6px">Gives or takes the badge for that rank.</small></div>
+<div class="box"><h3>Strike history</h3><ul id="pstrikes"></ul><div style="margin-top:8px" class="need-owner"><button class="alt" id="clearStrikes">Clear strikes</button></div></div>
+<div class="box"><h3>Admin note</h3><textarea id="note" rows="2" maxlength="500" placeholder="Only admins see this"></textarea><div style="margin-top:8px" class="need-mod"><button class="alt" id="noteGo">Save note</button></div></div>
+<div class="box need-owner"><h3>Shiny Rocks</h3><div class="flex"><div><label for="newrocks">Set rocks to</label><input id="newrocks" type="number" inputmode="numeric" min="0"></div><button id="setrocks">Set</button></div></div>
+<div class="box need-owner"><h3>Cosmetics</h3>
 <div class="flex" style="margin-bottom:8px"><button class="alt" id="giveall">Give all</button><button class="alt" id="takeall">Take all</button></div>
 <div class="flex" id="confirm" hidden style="margin-bottom:8px"><small id="confirmText" style="flex:1 1 100%"></small><button class="bad" id="yes">Yes, do it</button><button class="alt" id="no">Cancel</button></div>
 <input id="search" type="search" placeholder="Find a cosmetic, like BANANA">
@@ -214,12 +225,39 @@ document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",(
 
 async function overview(){
   const r=await cs("AdminOverview");if(!r)return false;
+  applyRole(r.Me||{Rank:"Owner",Name:"Owner"});
   $("sTotal").textContent=r.Total;$("sToday").textContent=r.Today;$("sHour").textContent=r.Hour;$("sBans").textContent=r.Bans.length;
-  $("blist").innerHTML=r.Bans.sort((a,b)=>(b.T||"").localeCompare(a.T||"")).map(b=>'<li class="row" data-id="'+esc(b.Id)+'"><div class="grow"><b>'+esc(b.Name||b.Id)+'</b><small>'+esc(b.Why)+' · '+(b.Until?esc(left(b.Until)):"forever")+'</small></div><button class="alt" data-unban="'+esc(b.Id)+'">Unban</button></li>').join("")||'<li><small>Nobody is banned.</small></li>';
+  $("blist").innerHTML=r.Bans.sort((a,b)=>(b.T||"").localeCompare(a.T||"")).map(b=>'<li class="row" data-id="'+esc(b.Id)+'"><div class="grow"><b>'+esc(b.Name||b.Id)+'</b><small>'+esc(b.Why)+' · '+(b.Until?esc(left(b.Until)):"forever")+'</small></div><button class="alt need-mod" data-unban="'+esc(b.Id)+'">Unban</button></li>').join("")||'<li><small>Nobody is banned.</small></li>';
   $("slist").innerHTML=(r.Staff||[]).sort((a,b)=>["Owner","Moderator","Helper"].indexOf(a.Rank)-["Owner","Moderator","Helper"].indexOf(b.Rank)).map(s=>'<li class="row" data-id="'+esc(s.Id)+'"><div class="grow"><b>'+esc(s.Name||s.Id)+' <span class="tag '+(s.Rank==="Owner"?"ban":"new")+'">'+esc(s.Rank)+'</span></b><small>'+esc(s.Id)+'</small></div><small>Open ›</small></li>').join("")||'<li><small>No staff yet besides you.</small></li>';
   $("log").innerHTML=r.Log.map(l=>'<li class="row" style="cursor:default"><div class="grow">'+esc(l.txt)+'<small style="display:block">'+esc(when(l.t))+'</small></div></li>').join("")||'<li><small>Nothing yet.</small></li>';
   return true;
 }
+let me=null;
+function applyRole(m){
+  me=m;document.body.dataset.rank=m.Rank;
+  const w=$("whoami");w.hidden=false;w.textContent="Signed in as "+(m.Rank==="Owner"?"Owner":m.Name+" ("+m.Rank+")");
+  const fo=$("banLen").querySelector('option[value="0"]');
+  if(m.Rank!=="Owner"&&fo)fo.remove();
+  else if(m.Rank==="Owner"&&!fo){const o=document.createElement("option");o.value="0";o.textContent="Forever";$("banLen").appendChild(o)}
+  if(m.Rank==="Owner")loadKeys();
+}
+async function loadKeys(op,extra){
+  const r=await cs("AdminKeys",Object.assign({Op:op||"list"},extra||{}));if(!r)return null;
+  $("klist").innerHTML=(r.Keys||[]).map(k=>'<li class="row" style="cursor:default"><div class="grow"><b>'+esc(k.Name)+' <span class="tag new">'+esc(k.Rank)+'</span></b><small>Password: <span class="pw">'+esc(k.Key)+'</span></small></div><button class="alt" data-copykey="'+esc(k.Key)+'">Copy</button><button class="bad" data-delkey="'+esc(k.Id)+'" data-name="'+esc(k.Name)+'">Remove</button></li>').join("")||'<li><small>No staff passwords yet.</small></li>';
+  return r;
+}
+$("kMake").addEventListener("click",async()=>{
+  const n=$("kName").value.trim();if(!n){status("Type who the password is for.","err");return}
+  const r=await loadKeys("create",{Name:n,Rank:$("kRank").value});
+  if(r){$("kName").value="";status("Made a "+$("kRank").value+" password for "+n+". Copy it and send it to them privately.","ok")}
+});
+$("klist").addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copykey]");
+  if(c){try{await navigator.clipboard.writeText(c.dataset.copykey);toast("Copied.")}catch(_){toast("Press and hold the password to copy it.")}return}
+  const d=e.target.closest("[data-delkey]");
+  if(d){if(!window.confirm("Remove "+d.dataset.name+"'s password? They won't be able to use this app anymore."))return;
+    const r=await loadKeys("delete",{Id:d.dataset.delkey});if(r)status("Removed "+d.dataset.name+"'s password.","ok")}
+});
 let reports=[],flags=[];
 async function loadReports(){
   const r=await cs("AdminReports");if(!r)return;
@@ -229,9 +267,9 @@ function drawReports(){
   const ro=reports.filter(x=>!x.done).length,fo=flags.filter(x=>!x.done).length;
   $("repBadge").hidden=!ro;$("repBadge").textContent=ro;$("flagBadge").hidden=!fo;$("flagBadge").textContent=fo;
   const rl=reports.filter(x=>$("rf").value==="all"||!x.done);
-  $("rlist").innerHTML=rl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag '+(x.why==="Toxic"?"new":"ban")+'">'+esc(x.why)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>Reported by '+esc(x.byName||x.by)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt" data-dismiss="'+esc(x.id)+'" data-type="report">Dismiss</button>')+'</li>').join("")||'<li><small>No reports.</small></li>';
+  $("rlist").innerHTML=rl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag '+(x.why==="Toxic"?"new":"ban")+'">'+esc(x.why)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>Reported by '+esc(x.byName||x.by)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt need-mod" data-dismiss="'+esc(x.id)+'" data-type="report">Dismiss</button>')+'</li>').join("")||'<li><small>No reports.</small></li>';
   const fl=flags.filter(x=>$("ff").value==="all"||!x.done);
-  $("flist").innerHTML=fl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag ban">'+esc(x.kind)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>'+esc(x.detail)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt" data-dismiss="'+esc(x.id)+'" data-type="flag">Dismiss</button>')+'</li>').join("")||'<li><small>No flags.</small></li>';
+  $("flist").innerHTML=fl.map(x=>'<li class="row" data-id="'+esc(x.on)+'"><div class="grow"><b>'+esc(x.onName||x.on)+' <span class="tag ban">'+esc(x.kind)+'</span>'+(x.done?' <span class="tag">'+esc(x.how||"done")+'</span>':'')+'</b><small>'+esc(x.detail)+(x.room?' · '+esc(x.room):'')+' · '+esc(when(x.t))+'</small></div>'+(x.done?'':'<button class="alt need-mod" data-dismiss="'+esc(x.id)+'" data-type="flag">Dismiss</button>')+'</li>').join("")||'<li><small>No flags.</small></li>';
 }
 async function listPlayers(){
   const r=await cs("AdminListPlayers");if(!r)return;
